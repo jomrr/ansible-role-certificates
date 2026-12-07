@@ -2,29 +2,29 @@
 # role: certificates
 # file: molecule/resources/playbooks/verify.yml
 
-- name: CERTIFICATES | Verify deployed TLS identities and permissions
+- name: Verify deployed TLS identities and permissions
   hosts: all
   gather_facts: true
   tasks:
-    - name: CERTIFICATES | Read the web TLS identity
+    - name: Read the web TLS identity
       community.crypto.get_certificate:
         host: localhost
         port: 18443
       register: __certificates_test_web
 
-    - name: CERTIFICATES | Read the mail TLS identity
+    - name: Read the mail TLS identity
       community.crypto.get_certificate:
         host: localhost
         port: 19443
       register: __certificates_test_mail
 
-    - name: CERTIFICATES | Verify the host-specific certificate assignments
+    - name: Verify the host-specific certificate assignments
       ansible.builtin.assert:
         that:
           - __certificates_test_web.subject.CN == inventory_hostname ~ '-web'
           - __certificates_test_mail.subject.CN == inventory_hostname ~ '-mail'
 
-    - name: CERTIFICATES | Inspect deployed resources
+    - name: Inspect deployed resources
       become: true
       become_user: root
       ansible.builtin.stat:
@@ -75,7 +75,7 @@
         label: "{{ __certificates_test_resource.path }}"
       register: __certificates_test_stats
 
-    - name: CERTIFICATES | Inspect the corresponding source artifacts
+    - name: Inspect the corresponding source artifacts
       become: true
       become_user: root
       ansible.builtin.stat:
@@ -87,7 +87,7 @@
         label: "{{ __certificates_test_installed.stat.path }}"
       register: __certificates_test_source_stats
 
-    - name: CERTIFICATES | Verify installed artifact contents match their sources
+    - name: Verify installed artifact contents match their sources
       ansible.builtin.assert:
         that: __certificates_test_source_stat.stat.checksum ==
           __certificates_test_source_stat.__certificates_test_installed.stat.checksum
@@ -96,7 +96,7 @@
         loop_var: __certificates_test_source_stat
         label: "{{ __certificates_test_source_stat.stat.path }}"
 
-    - name: CERTIFICATES | Verify installed access permissions
+    - name: Verify installed access permissions
       ansible.builtin.assert:
         that:
           - __certificates_test_stat.stat.mode == __certificates_test_stat.__certificates_test_resource.mode
@@ -107,7 +107,7 @@
         loop_var: __certificates_test_stat
         label: "{{ __certificates_test_stat.stat.path }}"
 
-    - name: CERTIFICATES | Read numeric access ACLs
+    - name: Read numeric access ACLs
       become: true
       become_user: root
       ansible.builtin.command:
@@ -134,7 +134,7 @@
         label: "{{ __certificates_test_acl.path }}"
       register: __certificates_test_acl_state
 
-    - name: CERTIFICATES | Verify configured artifact ACLs
+    - name: Verify configured artifact ACLs
       ansible.builtin.assert:
         that: >-
           __certificates_test_acl_result.__certificates_test_acl.entries
@@ -145,7 +145,7 @@
         loop_var: __certificates_test_acl_result
         label: "{{ __certificates_test_acl_result.__certificates_test_acl.path }}"
 
-    - name: CERTIFICATES | Inspect service symlinks
+    - name: Inspect service symlinks
       ansible.builtin.stat:
         path: "{{ __certificates_test_link.path }}"
         follow: false
@@ -161,7 +161,7 @@
         label: "{{ __certificates_test_link.path }}"
       register: __certificates_test_link_stats
 
-    - name: CERTIFICATES | Verify service symlink targets
+    - name: Verify service symlink targets
       ansible.builtin.assert:
         that:
           - __certificates_test_link_stat.stat.islnk
@@ -172,23 +172,23 @@
         loop_var: __certificates_test_link_stat
         label: "{{ __certificates_test_link_stat.stat.path }}"
 
-    - name: CERTIFICATES | Read the third deployed certificate
+    - name: Read the third deployed certificate
       community.crypto.x509_certificate_info:
         path: "{{ __certificates_test_certificate_directory }}/auxiliary.crt"
       register: __certificates_test_auxiliary
 
-    - name: CERTIFICATES | Verify the third deployed certificate
+    - name: Verify the third deployed certificate
       ansible.builtin.assert:
         that: __certificates_test_auxiliary.subject.commonName == inventory_hostname ~ '-web'
 
-    - name: CERTIFICATES | Inspect the private directory
+    - name: Inspect the private directory
       become: true
       become_user: root
       ansible.builtin.stat:
         path: "{{ __certificates_test_key_directory }}"
       register: __certificates_test_private_directory
 
-    - name: CERTIFICATES | Verify new and preserved private directory permissions
+    - name: Verify new and preserved private directory permissions
       ansible.builtin.assert:
         that:
           - __certificates_test_private_directory.stat.isdir

@@ -1,7 +1,0 @@
----
-# role: certificates
-# file: tasks/facts.yml
-
-- name: facts | Resolve certificate paths for reading, installation and activation
-  ansible.builtin.set_fact:
-    __certificates_layout: "{{ certificates_certificates | certificates_layout(__certificates_directories, __certificates_defaults) }}"

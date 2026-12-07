@@ -8,9 +8,6 @@
     fail_msg: certificates_source_throttle must be a positive integer.
     quiet: true
 
-- name: assert | Resolve and check deployment paths
-  ansible.builtin.import_tasks: facts.yml
-
 - name: assert | Read all artifacts from the source host
   become: "{{ certificates_source_become }}"
   become_user: root
@@ -23,7 +20,7 @@
 
 - name: assert | Inspect candidate certificates and keys
   ansible.builtin.debug:
-    msg: "{{ __certificates_layout.sources | certificates_check(__certificates_source.content) }}"
+    msg: "{{ __certificates_layout.sources | jomrr.ca.certificate_check(__certificates_source.content) }}"
   register: __certificates_checked
   no_log: true
 

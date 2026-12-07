@@ -2,7 +2,7 @@
 # role: certificates
 # file: tasks/main.yml
 
-- name: CERTIFICATES | Load platform settings
+- name: Load platform settings
   ansible.builtin.include_vars: "{{ lookup('ansible.builtin.first_found', __certificates_platform_files) }}"
   vars:
     __certificates_platform_files:
@@ -11,10 +11,14 @@
       paths:
         - "{{ role_path }}/vars"
 
-- name: CERTIFICATES | Validate all candidate artifacts before installation
+- name: Resolve certificate paths for reading, installation and activation
+  ansible.builtin.set_fact:
+    __certificates_layout: "{{ certificates_certificates | jomrr.ca.certificate_layout(__certificates_directories, __certificates_defaults) }}"
+
+- name: Validate all candidate artifacts before installation
   ansible.builtin.import_tasks: assert.yml
 
-- name: CERTIFICATES | Ensure the server certificate directory
+- name: Ensure the server certificate directory
   become: true
   become_user: root
   ansible.builtin.file:
@@ -25,7 +29,7 @@
     mode: '0755'
     setype: _default
 
-- name: CERTIFICATES | Read existing private directory permissions
+- name: Read existing private directory permissions
   become: true
   become_user: root
   ansible.builtin.stat:
@@ -36,7 +40,7 @@
     get_attributes: false
   register: __certificates_private_directory
 
-- name: CERTIFICATES | Ensure the private key directory
+- name: Ensure the private key directory
   become: true
   become_user: root
   ansible.builtin.file:
@@ -47,5 +51,5 @@
     mode: "{{ __certificates_private_directory.stat.mode | default('0700') }}"
     setype: _default
 
-- name: CERTIFICATES | Install checked artifacts and activate changes
+- name: Install checked artifacts and activate changes
   ansible.builtin.import_tasks: install.yml

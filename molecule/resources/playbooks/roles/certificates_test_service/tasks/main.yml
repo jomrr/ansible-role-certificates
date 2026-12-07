@@ -2,7 +2,7 @@
 # role: certificates
 # file: molecule/resources/playbooks/roles/certificates_test_service/tasks/main.yml
 
-- name: CERTIFICATES | Configure the fixture TLS services
+- name: Configure the fixture TLS services
   become: true
   become_user: root
   ansible.builtin.copy:
@@ -20,7 +20,7 @@
       [Install]
       WantedBy=multi-user.target
 
-- name: CERTIFICATES | Start the fixture TLS services
+- name: Start the fixture TLS services
   become: true
   become_user: root
   ansible.builtin.systemd_service:

@@ -2,7 +2,7 @@
 # role: certificates
 # file: molecule/resources/playbooks/converge.yml
 
-- name: CERTIFICATES | Install certificates and start consuming services
+- name: Install certificates and start consuming services
   hosts: all
   gather_facts: true
   roles:

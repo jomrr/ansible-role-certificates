@@ -2,11 +2,11 @@
 # role: certificates
 # file: molecule/resources/playbooks/cleanup.yml
 
-- name: CERTIFICATES | Remove source fixtures
+- name: Remove source fixtures
   hosts: all
   gather_facts: false
   tasks:
-    - name: CERTIFICATES | Remove each consumer's source fixtures
+    - name: Remove each consumer's source fixtures
       ansible.builtin.file:
         path: "{{ __certificates_test_source }}"
         state: absent

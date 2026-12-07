@@ -47,8 +47,8 @@ Issuance and renewal decisions remain with the issuer.
 
 - jomrr.general >=1.3.0 provides slurp_files and write_files for batched
   artifact transfer.
-- jomrr.ca >=1.6.0 provides certificate_links for managing service links on
-  consumer hosts.
+- jomrr.ca >=1.7.0 provides the controller filters for preparing and checking
+  artifacts and the certificate_links module for managing service links.
 - The Python environment running Ansible on the controller needs cryptography
   for community.crypto metadata filters.
 - The source host must be reachable through Ansible and have the declared
@@ -67,7 +67,7 @@ collections:
   - name: jomrr.general
     version: '>=1.3.0'
   - name: jomrr.ca
-    version: '>=1.6.0'
+    version: '>=1.7.0'
   - name: community.crypto
     version: '>=3.0.0'
   - name: community.general

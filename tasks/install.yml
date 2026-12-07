@@ -14,7 +14,7 @@
   become: true
   become_user: root
   jomrr.general.write_files:
-    files: "{{ __certificates_layout.files | certificates_file_contents(__certificates_source.content) }}"
+    files: "{{ __certificates_layout.files | jomrr.ca.certificate_file_contents(__certificates_source.content) }}"
   register: __certificates_written
   no_log: true
   diff: false

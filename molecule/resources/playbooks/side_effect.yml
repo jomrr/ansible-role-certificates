@@ -2,13 +2,13 @@
 # role: certificates
 # file: molecule/resources/playbooks/side_effect.yml
 
-- name: CERTIFICATES | Verify rejected candidates and selective activation
+- name: Verify rejected candidates and selective activation
   hosts: all
   gather_facts: true
   roles:
     - role: certificates_test_service
   tasks:
-    - name: CERTIFICATES | Capture the unrelated service start time
+    - name: Capture the unrelated service start time
       ansible.builtin.command:
         argv:
           - systemctl
@@ -19,9 +19,9 @@
       changed_when: false
       register: __certificates_test_mail_started
 
-    - name: CERTIFICATES | Reject a mismatching key before installation
+    - name: Reject a mismatching key before installation
       block:
-        - name: CERTIFICATES | Attempt an invalid deployment
+        - name: Attempt an invalid deployment
           ansible.builtin.include_role:
             name: "{{ lookup('ansible.builtin.env', 'MOLECULE_PROJECT_DIRECTORY') }}"
           vars:
@@ -33,18 +33,18 @@
                   src: "{{ __certificates_test_source }}/replacement.key"
                 notify: [activate test web tls]
 
-        - name: CERTIFICATES | Fail if the invalid key was accepted
+        - name: Fail if the invalid key was accepted
           ansible.builtin.fail:
             msg: Invalid key was accepted.
       rescue:
-        - name: CERTIFICATES | Verify the key mismatch was detected
+        - name: Verify the key mismatch was detected
           ansible.builtin.assert:
             that: >-
               'Certificate and private key do not match for 18443.' in ansible_failed_result.msg
 
-    - name: CERTIFICATES | Reject a fullchain with the wrong leaf
+    - name: Reject a fullchain with the wrong leaf
       block:
-        - name: CERTIFICATES | Attempt an inconsistent fullchain
+        - name: Attempt an inconsistent fullchain
           ansible.builtin.include_role:
             name: "{{ lookup('ansible.builtin.env', 'MOLECULE_PROJECT_DIRECTORY') }}"
           vars:
@@ -56,18 +56,18 @@
                   src: "{{ __certificates_test_source }}/replacement.pem"
                 notify: [activate test web tls]
 
-        - name: CERTIFICATES | Fail if the inconsistent fullchain was accepted
+        - name: Fail if the inconsistent fullchain was accepted
           ansible.builtin.fail:
             msg: Invalid fullchain was accepted.
       rescue:
-        - name: CERTIFICATES | Verify the fullchain mismatch was detected
+        - name: Verify the fullchain mismatch was detected
           ansible.builtin.assert:
             that: >-
               'Fullchain does not start with the certificate for 18443.' in ansible_failed_result.msg
 
-    - name: CERTIFICATES | Reject a bundle containing another private key
+    - name: Reject a bundle containing another private key
       block:
-        - name: CERTIFICATES | Attempt to install the mismatched mail bundle
+        - name: Attempt to install the mismatched mail bundle
           ansible.builtin.include_role:
             name: "{{ lookup('ansible.builtin.env', 'MOLECULE_PROJECT_DIRECTORY') }}"
           vars:
@@ -79,25 +79,25 @@
                   src: "{{ __certificates_test_source }}/mismatched-bundle.pem"
                 notify: []
 
-        - name: CERTIFICATES | Fail if the bundle was accepted
+        - name: Fail if the bundle was accepted
           ansible.builtin.fail:
             msg: Mismatched bundle was accepted.
       rescue:
-        - name: CERTIFICATES | Verify the bundle mismatch was detected
+        - name: Verify the bundle mismatch was detected
           ansible.builtin.assert:
             that: >-
               'Bundle certificate or private key does not match for 19443.' in ansible_failed_result.msg
 
-    - name: CERTIFICATES | Verify rejected candidates preserved the installed certificate
+    - name: Verify rejected candidates preserved the installed certificate
       community.crypto.x509_certificate_info:
         path: "{{ __certificates_test_certificate_directory }}/18443.crt"
       register: __certificates_test_preserved
 
-    - name: CERTIFICATES | Verify the original certificate is still installed
+    - name: Verify the original certificate is still installed
       ansible.builtin.assert:
         that: __certificates_test_preserved.subject.commonName == inventory_hostname ~ '-web'
 
-    - name: CERTIFICATES | Capture the web service start time before changing only its key file
+    - name: Capture the web service start time before changing only its key file
       ansible.builtin.command:
         argv:
           - systemctl
@@ -108,7 +108,7 @@
       changed_when: false
       register: __certificates_test_web_started
 
-    - name: CERTIFICATES | Change only the web key encoding alongside unchanged mail
+    - name: Change only the web key encoding alongside unchanged mail
       ansible.builtin.include_role:
         name: "{{ lookup('ansible.builtin.env', 'MOLECULE_PROJECT_DIRECTORY') }}"
       vars:
@@ -118,10 +118,10 @@
               {'private_key': {'src': __certificates_test_source ~ '/web-pkcs8.key'}}, recursive=true) }}
           - '{{ __certificates_test_mail_certificate }}'
 
-    - name: CERTIFICATES | Activate the changed key encoding
+    - name: Activate the changed key encoding
       ansible.builtin.meta: flush_handlers
 
-    - name: CERTIFICATES | Read service start times after the key-only update
+    - name: Read service start times after the key-only update
       ansible.builtin.command:
         argv:
           - systemctl
@@ -135,13 +135,13 @@
         loop_var: __certificates_test_port
       register: __certificates_test_key_activation
 
-    - name: CERTIFICATES | Verify only the key owner service was activated
+    - name: Verify only the key owner service was activated
       ansible.builtin.assert:
         that:
           - __certificates_test_key_activation.results[0].stdout != __certificates_test_web_started.stdout
           - __certificates_test_key_activation.results[1].stdout == __certificates_test_mail_started.stdout
 
-    - name: CERTIFICATES | Deploy changed web and unchanged mail identities together
+    - name: Deploy changed web and unchanged mail identities together
       ansible.builtin.include_role:
         name: "{{ lookup('ansible.builtin.env', 'MOLECULE_PROJECT_DIRECTORY') }}"
       vars:
@@ -149,16 +149,16 @@
           - '{{ __certificates_test_replacement_certificate }}'
           - '{{ __certificates_test_mail_certificate }}'
 
-    - name: CERTIFICATES | Activate the changed web identity
+    - name: Activate the changed web identity
       ansible.builtin.meta: flush_handlers
 
-    - name: CERTIFICATES | Read the activated web identity
+    - name: Read the activated web identity
       community.crypto.get_certificate:
         host: localhost
         port: 18443
       register: __certificates_test_reloaded
 
-    - name: CERTIFICATES | Read the unrelated service start time
+    - name: Read the unrelated service start time
       ansible.builtin.command:
         argv:
           - systemctl
@@ -169,13 +169,13 @@
       changed_when: false
       register: __certificates_test_mail_unchanged
 
-    - name: CERTIFICATES | Read the renewed key ACL
+    - name: Read the renewed key ACL
       ansible.posix.acl:
         path: "{{ __certificates_test_key_directory }}/18443.key"
         state: query
       register: __certificates_test_renewed_acl
 
-    - name: CERTIFICATES | Verify selective service activation
+    - name: Verify selective service activation
       ansible.builtin.assert:
         that:
           - __certificates_test_reloaded.subject.CN == inventory_hostname ~ '-replacement'
@@ -184,7 +184,7 @@
           - "'group::---' in __certificates_test_renewed_acl.acl"
           - __certificates_test_mail_started.stdout == __certificates_test_mail_unchanged.stdout
 
-    - name: CERTIFICATES | Capture the web start time before an ACL-only repair
+    - name: Capture the web start time before an ACL-only repair
       ansible.builtin.command:
         argv:
           - systemctl
@@ -195,7 +195,7 @@
       changed_when: false
       register: __certificates_test_web_before_acl
 
-    - name: CERTIFICATES | Remove one named key ACL without changing the mask
+    - name: Remove one named key ACL without changing the mask
       become: true
       become_user: root
       ansible.posix.acl:
@@ -205,7 +205,7 @@
         state: absent
         recalculate_mask: no_mask
 
-    - name: CERTIFICATES | Repair the ACL alongside unchanged mail
+    - name: Repair the ACL alongside unchanged mail
       ansible.builtin.include_role:
         name: "{{ lookup('ansible.builtin.env', 'MOLECULE_PROJECT_DIRECTORY') }}"
       vars:
@@ -213,10 +213,10 @@
           - '{{ __certificates_test_replacement_certificate }}'
           - '{{ __certificates_test_mail_certificate }}'
 
-    - name: CERTIFICATES | Activate the repaired ACL
+    - name: Activate the repaired ACL
       ansible.builtin.meta: flush_handlers
 
-    - name: CERTIFICATES | Read service start times after the ACL-only update
+    - name: Read service start times after the ACL-only update
       ansible.builtin.command:
         argv:
           - systemctl
@@ -230,13 +230,13 @@
         loop_var: __certificates_test_port
       register: __certificates_test_acl_activation
 
-    - name: CERTIFICATES | Verify only the ACL owner service was activated
+    - name: Verify only the ACL owner service was activated
       ansible.builtin.assert:
         that:
           - __certificates_test_acl_activation.results[0].stdout != __certificates_test_web_before_acl.stdout
           - __certificates_test_acl_activation.results[1].stdout == __certificates_test_mail_started.stdout
 
-    - name: CERTIFICATES | Capture the web service start time before repairing a link
+    - name: Capture the web service start time before repairing a link
       ansible.builtin.command:
         argv:
           - systemctl
@@ -247,12 +247,12 @@
       changed_when: false
       register: __certificates_test_web_before_link
 
-    - name: CERTIFICATES | Remove only the web key link
+    - name: Remove only the web key link
       ansible.builtin.file:
         path: /tmp/certificates-service/tls/50-site.key
         state: absent
 
-    - name: CERTIFICATES | Restore only the link alongside unchanged certificate files
+    - name: Restore only the link alongside unchanged certificate files
       ansible.builtin.include_role:
         name: "{{ lookup('ansible.builtin.env', 'MOLECULE_PROJECT_DIRECTORY') }}"
       vars:
@@ -260,10 +260,10 @@
           - '{{ __certificates_test_replacement_certificate }}'
           - '{{ __certificates_test_mail_certificate }}'
 
-    - name: CERTIFICATES | Activate the repaired link
+    - name: Activate the repaired link
       ansible.builtin.meta: flush_handlers
 
-    - name: CERTIFICATES | Read service start times after the link-only update
+    - name: Read service start times after the link-only update
       ansible.builtin.command:
         argv:
           - systemctl
@@ -277,15 +277,15 @@
         loop_var: __certificates_test_port
       register: __certificates_test_link_activation
 
-    - name: CERTIFICATES | Verify only the link owner service was activated
+    - name: Verify only the link owner service was activated
       ansible.builtin.assert:
         that:
           - __certificates_test_link_activation.results[0].stdout != __certificates_test_web_before_link.stdout
           - __certificates_test_link_activation.results[1].stdout == __certificates_test_mail_started.stdout
 
-    - name: CERTIFICATES | Reject a missing service directory
+    - name: Reject a missing service directory
       block:
-        - name: CERTIFICATES | Attempt a link into a missing directory
+        - name: Attempt a link into a missing directory
           ansible.builtin.include_role:
             name: "{{ lookup('ansible.builtin.env', 'MOLECULE_PROJECT_DIRECTORY') }}"
           vars:
@@ -298,42 +298,42 @@
                     artifact: certificate
                 notify: []
 
-        - name: CERTIFICATES | Fail if the missing service directory was accepted
+        - name: Fail if the missing service directory was accepted
           ansible.builtin.fail:
             msg: The role must not create service directories.
       rescue:
-        - name: CERTIFICATES | Verify the missing link path appears in the failure
+        - name: Verify the missing link path appears in the failure
           ansible.builtin.assert:
             that: >-
               'auxiliary: /tmp/certificates-missing/50-site.crt' in ansible_failed_result.msg
 
-    - name: CERTIFICATES | Install different numbers of public-only certificates per host
+    - name: Install different numbers of public-only certificates per host
       ansible.builtin.include_role:
         name: "{{ lookup('ansible.builtin.env', 'MOLECULE_PROJECT_DIRECTORY') }}"
       vars:
         certificates_certificates: "{{ __certificates_test_public_certificates[: ((ansible_facts.os_family == 'RedHat')
           | ternary(2, 1))] }}"
 
-    - name: CERTIFICATES | Apply empty deployment lists
+    - name: Apply empty deployment lists
       ansible.builtin.include_role:
         name: "{{ lookup('ansible.builtin.env', 'MOLECULE_PROJECT_DIRECTORY') }}"
       vars:
         certificates_certificates: []
 
-    - name: CERTIFICATES | Verify the unlisted public certificate remains
+    - name: Verify the unlisted public certificate remains
       community.crypto.x509_certificate_info:
         path: "{{ __certificates_test_certificate_directory }}/public-only.crt"
       register: __certificates_test_public
 
-    - name: CERTIFICATES | Verify public-only installation and preservation
+    - name: Verify public-only installation and preservation
       ansible.builtin.assert:
         that: __certificates_test_public.subject.commonName == inventory_hostname ~ '-mail'
 
-    - name: CERTIFICATES | Inspect the additional public certificate
+    - name: Inspect the additional public certificate
       ansible.builtin.stat:
         path: "{{ __certificates_test_certificate_directory }}/additional-public.crt"
       register: __certificates_test_additional_public
 
-    - name: CERTIFICATES | Verify the host-specific deployment counts
+    - name: Verify the host-specific deployment counts
       ansible.builtin.assert:
         that: __certificates_test_additional_public.stat.exists == (ansible_facts.os_family == 'RedHat')
