@@ -1,10 +1,12 @@
 """Check a host's slurped TLS artifacts and return only certificate-scoped diagnostics."""
 
+import warnings
 from base64 import b64decode
 from collections.abc import Callable
 from typing import Any
 
 from ansible.errors import AnsibleError, AnsibleFilterError
+from ansible.utils.display import Display
 from jinja2 import Environment, pass_environment
 
 
@@ -84,10 +86,13 @@ class FilterModule:
     ) -> list[str]:
         """Identify rejected candidates without including their contents in task results."""
         errors = []
-        for name, artifacts in sources.items():
-            error = _check_certificate(env, artifacts, content)
-            if error:
-                errors.append(f"{error} for {name}.")
+        with warnings.catch_warnings(record=True) as notices:
+            for name, artifacts in sources.items():
+                error = _check_certificate(env, artifacts, content)
+                if error:
+                    errors.append(f"{error} for {name}.")
+        for notice in notices:
+            Display().warning(f"{notice.category.__name__}: {notice.message}")
         return errors
 
     @classmethod
