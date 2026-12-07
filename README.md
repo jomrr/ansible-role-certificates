@@ -47,6 +47,8 @@ Issuance and renewal decisions remain with the issuer.
 
 - jomrr.general >=1.3.0 provides slurp_files and write_files for batched
   artifact transfer.
+- jomrr.ca >=1.6.0 provides certificate_links for managing service links on
+  consumer hosts.
 - The Python environment running Ansible on the controller needs cryptography
   for community.crypto metadata filters.
 - The source host must be reachable through Ansible and have the declared
@@ -64,6 +66,8 @@ Issuance and renewal decisions remain with the issuer.
 collections:
   - name: jomrr.general
     version: '>=1.3.0'
+  - name: jomrr.ca
+    version: '>=1.6.0'
   - name: community.crypto
     version: '>=3.0.0'
   - name: community.general
@@ -188,6 +192,8 @@ changes without installing files.
 - Source artifacts must already exist, including during check mode.
 - write_files predicts file and ACL changes together, including new files,
   without changing the target.
+- certificate_links predicts link changes and shows their old and new targets
+  with `--diff`. Predicted changes notify the same handlers as a normal run.
 
 ## Service Behavior
 
@@ -240,10 +246,10 @@ notify list of that certificate; unchanged certificates do not notify handlers.
   bytes that were checked. RSA, EC and EdDSA keys are compared through their
   public keys. A bundle must contain that same leaf and its matching unencrypted
   key. A separate private_key is optional.
-- Each consumer reads all required artifacts in one slurp_files call to
-  certificates_source_host and installs them in one write_files call. Directory
-  tasks, ACL utility installation, links and service handlers are additional
-  calls. Repeated source paths are read once.
+- Each consumer reads its distinct source paths in one slurp_files call,
+  installs the checked artifacts in one write_files call, and manages all
+  service links in one certificate_links call. It reports the changed
+  certificate names together and notifies their handlers.
 - Delegated reads run one at a time by default. To allow more parallel reads,
   set `certificates_source_throttle` in play vars or shared group vars to a
   positive integer within the source host's SSH capacity. The limit applies only

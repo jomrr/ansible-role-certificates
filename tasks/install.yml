@@ -2,26 +2,32 @@
 # role: certificates
 # file: tasks/install.yml
 
-- name: CERTIFICATES | Install POSIX ACL utilities when requested
+- name: install | Install POSIX ACL utilities when requested
   become: true
   become_user: root
   ansible.builtin.package:
     name: acl
     state: present
-  when: __certificates_artifacts | selectattr('value.acl', 'defined') | list | length > 0
+  when: __certificates_layout.files | selectattr('acl', 'defined') | list | length > 0
 
-- name: CERTIFICATES | Install all checked artifacts
+- name: install | Install all checked artifacts
   become: true
   become_user: root
   jomrr.general.write_files:
-    files: "{{ __certificates_files }}"
+    files: "{{ __certificates_layout.files | certificates_file_contents(__certificates_source.content) }}"
   register: __certificates_written
   no_log: true
   diff: false
 
-- name: CERTIFICATES | Link and activate each certificate
-  ansible.builtin.include_tasks: activate.yml
-  loop: "{{ certificates_certificates }}"
-  loop_control:
-    loop_var: __certificates_certificate
-    label: "{{ __certificates_certificate.name }}"
+- name: install | Link artifacts into service directories
+  become: true
+  become_user: root
+  jomrr.ca.certificate_links:
+    certificates: "{{ __certificates_layout.links }}"
+  register: __certificates_linked
+
+- name: install | Report changed certificates and notify their services
+  ansible.builtin.debug:
+    msg: "{{ __certificates_changed_names }}"
+  changed_when: __certificates_changed_names | length > 0
+  notify: "{{ __certificates_changed_names | map('extract', __certificates_layout.handlers) | flatten | unique(case_sensitive=true) | list }}"

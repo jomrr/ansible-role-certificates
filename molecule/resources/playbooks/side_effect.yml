@@ -40,8 +40,7 @@
         - name: CERTIFICATES | Verify the key mismatch was detected
           ansible.builtin.assert:
             that: >-
-              'Certificate and private key do not match' in
-              (ansible_failed_result.results | map(attribute='msg') | join(' '))
+              'Certificate and private key do not match for 18443.' in ansible_failed_result.msg
 
     - name: CERTIFICATES | Reject a fullchain with the wrong leaf
       block:
@@ -64,8 +63,7 @@
         - name: CERTIFICATES | Verify the fullchain mismatch was detected
           ansible.builtin.assert:
             that: >-
-              'Fullchain does not start with the certificate' in
-              (ansible_failed_result.results | map(attribute='msg') | join(' '))
+              'Fullchain does not start with the certificate for 18443.' in ansible_failed_result.msg
 
     - name: CERTIFICATES | Reject a bundle containing another private key
       block:
@@ -88,8 +86,7 @@
         - name: CERTIFICATES | Verify the bundle mismatch was detected
           ansible.builtin.assert:
             that: >-
-              'Bundle certificate or private key does not match' in
-              (ansible_failed_result.results | map(attribute='msg') | join(' '))
+              'Bundle certificate or private key does not match for 19443.' in ansible_failed_result.msg
 
     - name: CERTIFICATES | Verify rejected candidates preserved the installed certificate
       community.crypto.x509_certificate_info:
@@ -308,8 +305,7 @@
         - name: CERTIFICATES | Verify the missing link path appears in the failure
           ansible.builtin.assert:
             that: >-
-              '/tmp/certificates-missing/50-site.crt' in
-              (ansible_failed_result.results | map(attribute='msg') | join(' '))
+              'auxiliary: /tmp/certificates-missing/50-site.crt' in ansible_failed_result.msg
 
     - name: CERTIFICATES | Install different numbers of public-only certificates per host
       ansible.builtin.include_role:
